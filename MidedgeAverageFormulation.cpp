@@ -311,14 +311,14 @@ static Eigen::Vector<Real, 3> secondFundamentalFormEntriesNew(
 		II[i] = (qs[ip1] + qs[ip2] - 2.0 * qs[i]).dot(oppNormals[i]) / mnorms[i];
 		if (derivative)
 		{
-			derivative->block<1, 3>(i, 3 * i) += -2.0 * oppNormals[i].transpose() / mnorms[i];
-			derivative->block<1, 3>(i, 3 * ip1) += 1.0 * oppNormals[i].transpose() / mnorms[i];
-			derivative->block<1, 3>(i, 3 * ip2) += 1.0 * oppNormals[i].transpose() / mnorms[i];
+			derivative->block<1, 3>(i, 3 * i).noalias() += -2.0 * oppNormals[i].transpose() / mnorms[i];
+			derivative->block<1, 3>(i, 3 * ip1).noalias() += 1.0 * oppNormals[i].transpose() / mnorms[i];
+			derivative->block<1, 3>(i, 3 * ip2).noalias() += 1.0 * oppNormals[i].transpose() / mnorms[i];
 			Eigen::Vector<Real, 9> tvec = qvec[i].transpose() * dn[i].block<3, 9>(0, 0) / mnorms[i];
 			// TODO: check why it gives finite error
-			derivative->block<1, 3>(i, 9 + 3 * i) += tvec.segment<3>(0);
-			derivative->block<1, 3>(i, 3 * ip2) += tvec.segment<3>(3);
-			derivative->block<1, 3>(i, 3 * ip1) += tvec.segment<3>(6);
+			derivative->block<1, 3>(i, 9 + 3 * i).noalias() += tvec.segment<3>(0);
+			derivative->block<1, 3>(i, 3 * ip2).noalias() += tvec.segment<3>(3);
+			derivative->block<1, 3>(i, 3 * ip1).noalias() += tvec.segment<3>(6);
 
 			// derivative->block<1, 3>(i, 9 + 3 * i) += qvec[i].transpose() / mnorms[i] * dn[i].block<3, 3>(0, 0);
 			// derivative->block<1, 3>(i, 3 * ip2) += qvec[i].transpose() / mnorms[i] * dn[i].block<3, 3>(0, 3);
@@ -326,17 +326,17 @@ static Eigen::Vector<Real, 3> secondFundamentalFormEntriesNew(
 
 			tvec = -qvec[i].dot(oppNormals[i]) / mnorms[i] / mnorms[i] / mnorms[i] * mvec[i].transpose() * dn[i].block<3, 9>(0, 0);
 
-			derivative->block<1, 3>(i, 9 + 3 * i) += tvec.segment<3>(0);
-			derivative->block<1, 3>(i, 3 * ip2) += tvec.segment<3>(3);
-			derivative->block<1, 3>(i, 3 * ip1) += tvec.segment<3>(6);
+			derivative->block<1, 3>(i, 9 + 3 * i).noalias() += tvec.segment<3>(0);
+			derivative->block<1, 3>(i, 3 * ip2).noalias() += tvec.segment<3>(3);
+			derivative->block<1, 3>(i, 3 * ip1).noalias() += tvec.segment<3>(6);
 			// derivative->block<1, 3>(i, 9 + 3 * i) += -qvec[i].dot(oppNormals[i]) / mnorms[i] / mnorms[i] / mnorms[i] * mvec[i].transpose() * dn[i].block<3, 3>(0, 0);
 			// derivative->block<1, 3>(i, 3 * ip2) += -qvec[i].dot(oppNormals[i]) / mnorms[i] / mnorms[i] / mnorms[i] * mvec[i].transpose() * dn[i].block<3, 3>(0, 3);
 			// derivative->block<1, 3>(i, 3 * ip1) += -qvec[i].dot(oppNormals[i]) / mnorms[i] / mnorms[i] / mnorms[i] * mvec[i].transpose() * dn[i].block<3, 3>(0, 6);
 			tvec = -qvec[i].dot(oppNormals[i]) / mnorms[i] / mnorms[i] / mnorms[i] * mvec[i].transpose() * dcn.block<3, 9>(0, 0);
 
-			derivative->block<1, 3>(i, 0) += tvec.segment<3>(0);
-			derivative->block<1, 3>(i, 3) += tvec.segment<3>(3);
-			derivative->block<1, 3>(i, 6) += tvec.segment<3>(6);
+			derivative->block<1, 3>(i, 0).noalias() += tvec.segment<3>(0);
+			derivative->block<1, 3>(i, 3).noalias() += tvec.segment<3>(3);
+			derivative->block<1, 3>(i, 6).noalias() += tvec.segment<3>(6);
 			// derivative->block<1, 3>(i, 0) += -qvec[i].dot(oppNormals[i]) / mnorms[i] / mnorms[i] / mnorms[i] * mvec[i].transpose() * dcn.block<3, 3>(0, 0);
 			// derivative->block<1, 3>(i, 3) += -qvec[i].dot(oppNormals[i]) / mnorms[i] / mnorms[i] / mnorms[i] * mvec[i].transpose() * dcn.block<3, 3>(0, 3);
 			// derivative->block<1, 3>(i, 6) += -qvec[i].dot(oppNormals[i]) / mnorms[i] / mnorms[i] / mnorms[i] * mvec[i].transpose() * dcn.block<3, 3>(0, 6);
@@ -358,9 +358,9 @@ static Eigen::Vector<Real, 3> secondFundamentalFormEntriesNew(
 			for (int j = 0; j < 3; j++)
 			{
 
-				(*hessian)[i].block<3, 3>(miidx[j], 3 * ip1) += (1.0 / mnorms[i]) * dn[i].block<3, 3>(0, 3 * j).transpose();
-				(*hessian)[i].block<3, 3>(miidx[j], 3 * ip2) += (1.0 / mnorms[i]) * dn[i].block<3, 3>(0, 3 * j).transpose();
-				(*hessian)[i].block<3, 3>(miidx[j], 3 * i) += (-2.0 / mnorms[i]) * dn[i].block<3, 3>(0, 3 * j).transpose();
+				(*hessian)[i].block<3, 3>(miidx[j], 3 * ip1).noalias() += (1.0 / mnorms[i]) * dn[i].block<3, 3>(0, 3 * j).transpose();
+				(*hessian)[i].block<3, 3>(miidx[j], 3 * ip2).noalias() += (1.0 / mnorms[i]) * dn[i].block<3, 3>(0, 3 * j).transpose();
+				(*hessian)[i].block<3, 3>(miidx[j], 3 * i).noalias() += (-2.0 / mnorms[i]) * dn[i].block<3, 3>(0, 3 * j).transpose();
 
 				// (*hessian)[i].block<3, 3>(miidx[j], 3 * ip1) += (1.0 / mnorms[i]) * dnij[j].transpose();
 				// (*hessian)[i].block<3, 3>(miidx[j], 3 * ip2) += (1.0 / mnorms[i]) * dnij[j].transpose();
@@ -371,69 +371,109 @@ static Eigen::Vector<Real, 3> secondFundamentalFormEntriesNew(
 				Eigen::Vector<Real, 3> dcnjTm = (dcn.block<3, 3>(0, 3 * j).transpose() * mvec[i]);
 				Eigen::Matrix<Real, 3, 3> term3 = dnijTm * oppNormals[i].transpose();
 
-				(*hessian)[i].block<3, 3>(miidx[j], 3 * ip1) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term3;
-				(*hessian)[i].block<3, 3>(miidx[j], 3 * ip2) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term3;
-				(*hessian)[i].block<3, 3>(miidx[j], 3 * i) += (2.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term3;
+				(*hessian)[i].block<3, 3>(miidx[j], 3 * ip1).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term3;
+				(*hessian)[i].block<3, 3>(miidx[j], 3 * ip2).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term3;
+				(*hessian)[i].block<3, 3>(miidx[j], 3 * i).noalias() += (2.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term3;
 
 				Eigen::Matrix<Real, 3, 3> term4 = dcnjTm * oppNormals[i].transpose();
 
-				(*hessian)[i].block<3, 3>(3 * j, 3 * ip1) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term4;
-				(*hessian)[i].block<3, 3>(3 * j, 3 * ip2) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term4;
-				(*hessian)[i].block<3, 3>(3 * j, 3 * i) += (2.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term4;
+				(*hessian)[i].block<3, 3>(3 * j, 3 * ip1).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term4;
+				(*hessian)[i].block<3, 3>(3 * j, 3 * ip2).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term4;
+				(*hessian)[i].block<3, 3>(3 * j, 3 * i).noalias() += (2.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term4;
+				auto&& dnijslice = dn[i].block<3, 3>(0, 3 * j);
+				(*hessian)[i].block<3, 3>(3 * ip1, miidx[j]).noalias() += (1.0 / mnorms[i]) * dn[i].block<3, 3>(0, 3 * j);
+				(*hessian)[i].block<3, 3>(3 * ip2, miidx[j]).noalias() += (1.0 / mnorms[i]) * dnijslice;
+				(*hessian)[i].block<3, 3>(3 * i, miidx[j]).noalias() += (-2.0 / mnorms[i]) * dnijslice;
+				// TODO: Vectorize
+				// for (int k = 0; k < 3; k++)
+				// {
+				// 	(*hessian)[i].block<3, 3>(miidx[j], miidx[k]) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * (dnij[j].transpose() * mvec[i]) * (qvec[i].transpose() * dnij[k]);
+				// 	(*hessian)[i].block<3, 3>(3 * j, miidx[k]) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * (dcn.block<3, 3>(0, 3 * j).transpose() * mvec[i]) * (qvec[i].transpose() * dnij[k]);
+				// }
+				Eigen::Matrix<Real, 3, 9> tvec = (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * mvec[i] * qvec[i].transpose() * dn[i].block<3, 9>(0, 0);
+				Eigen::Matrix<Real, 3, 9> tmat1 = dn[i].block<3, 3>(0, 3 * j).transpose() * tvec;
+				(*hessian)[i].block<3, 3>(miidx[j], miidx[0]).noalias() += tmat1.block<3, 3>(0, 0);
 
-				(*hessian)[i].block<3, 3>(3 * ip1, miidx[j]) += (1.0 / mnorms[i]) * dnij[j];
-				(*hessian)[i].block<3, 3>(3 * ip2, miidx[j]) += (1.0 / mnorms[i]) * dnij[j];
-				(*hessian)[i].block<3, 3>(3 * i, miidx[j]) += (-2.0 / mnorms[i]) * dnij[j];
+				(*hessian)[i].block<3, 3>(miidx[j], miidx[1]).noalias() += tmat1.block<3, 3>(0, 3);
 
-				for (int k = 0; k < 3; k++)
-				{
-					(*hessian)[i].block<3, 3>(miidx[j], miidx[k]) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * (dnij[j].transpose() * mvec[i]) * (qvec[i].transpose() * dnij[k]);
-					(*hessian)[i].block<3, 3>(3 * j, miidx[k]) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * (dcn.block<3, 3>(0, 3 * j).transpose() * mvec[i]) * (qvec[i].transpose() * dnij[k]);
-				}
+				(*hessian)[i].block<3, 3>(miidx[j], miidx[2]).noalias() += tmat1.block<3, 3>(0, 6);
+
+				tmat1.noalias() = dcn.block<3, 3>(0, 3 * j).transpose() * tvec;
+				(*hessian)[i].block<3, 3>(3 * j, miidx[1]).noalias() += tmat1.block<3, 3>(0, 3);
+				(*hessian)[i].block<3, 3>(3 * j, miidx[0]).noalias() += tmat1.block<3, 3>(0, 0);
+				(*hessian)[i].block<3, 3>(3 * j, miidx[2]).noalias() += tmat1.block<3, 3>(0, 6);
+				// (*hessian)[i].block<3, 3>(miidx[j], miidx[1]).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * (dn[i].block<3, 3>(0, 3 * j).transpose() * mvec[i]) * tvec.block<1, 3>(0, 3);
+				// (*hessian)[i].block<3, 3>(3 * j, miidx[1]).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * (dcn.block<3, 3>(0, 3 * j).transpose() * mvec[i]) * tvec.block<1, 3>(0, 3);
+				//
+				// (*hessian)[i].block<3, 3>(miidx[j], miidx[2]).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * (dn[i].block<3, 3>(0, 3 * j).transpose() * mvec[i]) * tvec.block<1, 3>(0, 6);
+				// (*hessian)[i].block<3, 3>(3 * j, miidx[2]).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * (dcn.block<3, 3>(0, 3 * j).transpose() * mvec[i]) * tvec.block<1, 3>(0, 6);
 
 				Eigen::Matrix<Real, 3, 3> term1 = oppNormals[i] * dnijTm.transpose();
-				(*hessian)[i].block<3, 3>(3 * ip1, miidx[j]) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term1;
-				(*hessian)[i].block<3, 3>(3 * ip2, miidx[j]) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term1;
-				(*hessian)[i].block<3, 3>(3 * i, miidx[j]) += (2.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term1;
+				(*hessian)[i].block<3, 3>(3 * ip1, miidx[j]).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term1;
+				(*hessian)[i].block<3, 3>(3 * ip2, miidx[j]).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term1;
+				(*hessian)[i].block<3, 3>(3 * i, miidx[j]).noalias() += (2.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term1;
 
 				Eigen::Matrix<Real, 3, 3> term2 = oppNormals[i] * dcnjTm.transpose();
-				(*hessian)[i].block<3, 3>(3 * ip1, 3 * j) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term2;
-				(*hessian)[i].block<3, 3>(3 * ip2, 3 * j) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term2;
-				(*hessian)[i].block<3, 3>(3 * i, 3 * j) += (2.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term2;
+				(*hessian)[i].block<3, 3>(3 * ip1, 3 * j).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term2;
+				(*hessian)[i].block<3, 3>(3 * ip2, 3 * j).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term2;
+				(*hessian)[i].block<3, 3>(3 * i, 3 * j).noalias() += (2.0 / mnorms[i] / mnorms[i] / mnorms[i]) * term2;
 
-				Eigen::Vector<Real, 3> dnijTq = dnij[j].transpose() * qvec[i];
+				Eigen::Vector<Real, 3> dnijTq = dnijslice.transpose() * qvec[i];
+				Eigen::Matrix<Real, 3, 3> tvec2 = (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * dn[i].block<3, 3>(0, 3 * j).transpose() * qvec[i] * mvec[i].transpose();
+				tmat1.noalias() = tvec2 * dn[i].block<3, 9>(0, 0);
+				(*hessian)[i].block<3, 3>(miidx[j], miidx[0]).noalias() += tmat1.block<3, 3>(0, 0);
+				(*hessian)[i].block<3, 3>(miidx[j], miidx[1]).noalias() += tmat1.block<3, 3>(0, 3);
+				(*hessian)[i].block<3, 3>(miidx[j], miidx[2]).noalias() += tmat1.block<3, 3>(0, 6);
 
-				for (int k = 0; k < 3; k++)
-				{
-					(*hessian)[i].block<3, 3>(miidx[j], miidx[k]) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * dnijTq * (mvec[i].transpose() * dnij[k]);
-					(*hessian)[i].block<3, 3>(miidx[j], 3 * k) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * dnijTq * (mvec[i].transpose() * dcn.block<3, 3>(0, 3 * k));
-				}
+				tmat1.noalias() = tvec2 * dcn;
+				(*hessian)[i].block<3, 3>(miidx[j], 3 * 0).noalias() += tmat1.block<3, 3>(0, 3 * 0);
+				(*hessian)[i].block<3, 3>(miidx[j], 3 * 1).noalias() += tmat1.block<3, 3>(0, 3 * 1);
+				(*hessian)[i].block<3, 3>(miidx[j], 3 * 2).noalias() += tmat1.block<3, 3>(0, 3 * 2);
+
+				// (*hessian)[i].block<3, 3>(miidx[j], miidx[0]).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * dnijTq * (mvec[i].transpose() * dn[i].block<3, 3>(0, 0));
+				// (*hessian)[i].block<3, 3>(miidx[j], 3 * 0).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * dnijTq * (mvec[i].transpose() * dcn.block<3, 3>(0, 3 * 0));
+				//
+				// (*hessian)[i].block<3, 3>(miidx[j], miidx[1]).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * dnijTq * (mvec[i].transpose() * dn[i].block<3, 3>(0, 3));
+				// (*hessian)[i].block<3, 3>(miidx[j], 3 * 1).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * dnijTq * (mvec[i].transpose() * dcn.block<3, 3>(0, 3 * 1));
+				//
+				// (*hessian)[i].block<3, 3>(miidx[j], miidx[2]).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * dnijTq * (mvec[i].transpose() * dnij[2]);
+				// (*hessian)[i].block<3, 3>(miidx[j], 3 * 2).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * dnijTq * (mvec[i].transpose() * dcn.block<3, 3>(0, 3 * 2));
+				// for (int k = 0; k < 3; k++)
+				// {
+				// 	(*hessian)[i].block<3, 3>(miidx[j], miidx[k]).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * dnijTq * (mvec[i].transpose() * dnij[k]);
+				// 	(*hessian)[i].block<3, 3>(miidx[j], 3 * k).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * dnijTq * (mvec[i].transpose() * dcn.block<3, 3>(0, 3 * k));
+				// }
 
 				Real qdoto = qvec[i].dot(oppNormals[i]);
+				tmat1.noalias() = (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dn[i].block<3, 3>(0, 3 * j).transpose() * dn[i].block<3, 9>(0, 0);
+				Eigen::Matrix<Real, 3, 9> tmat2 = (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dcn.block<3, 3>(0, 3 * j).transpose() * dn[i].block<3, 9>(0, 0);
 
+				(*hessian)[i].block<3, 9>(miidx[j], 0).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dn[i].block<3, 3>(0, 3 * j).transpose() * dcn.block<3, 9>(0, 0);
+				(*hessian)[i].block<3, 9>(3 * j, 0).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dcn.block<3, 3>(0, 3 * j).transpose() * dcn.block<3, 9>(0, 0);
+
+				(*hessian)[i].block<3, 9>(miidx[j], 0).noalias() += (3.0 / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dnijTm * (mvec[i].transpose() * dcn.block<3, 9>(0, 0));
+				(*hessian)[i].block<3, 9>(3 * j, 0).noalias() += (3.0 / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dcnjTm * (mvec[i].transpose() * dcn.block<3, 9>(0, 0));
+				Eigen::Matrix<Real, 3, 9> tmat3 = (3.0 / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dcnjTm * (mvec[i].transpose() * dn[i]);
+				Eigen::Matrix<Real, 3, 9> tmat4 = (3.0 / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dnijTm * (mvec[i].transpose() * dn[i]);
 				for (int k = 0; k < 3; k++)
 				{
-					(*hessian)[i].block<3, 3>(miidx[j], miidx[k]) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dnij[j].transpose() * dnij[k];
-					(*hessian)[i].block<3, 3>(miidx[j], 3 * k) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dnij[j].transpose() * dcn.block<3, 3>(0, 3 * k);
-					(*hessian)[i].block<3, 3>(3 * j, miidx[k]) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dcn.block<3, 3>(0, 3 * j).transpose() * dnij[k];
-					(*hessian)[i].block<3, 3>(3 * j, 3 * k) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dcn.block<3, 3>(0, 3 * j).transpose() * dcn.block<3, 3>(0, 3 * k);
-
-					(*hessian)[i].block<3, 3>(miidx[j], miidx[k]) += (3.0 / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dnijTm * (mvec[i].transpose() * dnij[k]);
-					(*hessian)[i].block<3, 3>(miidx[j], 3 * k) += (3.0 / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dnijTm * (mvec[i].transpose() * dcn.block<3, 3>(0, 3 * k));
-					(*hessian)[i].block<3, 3>(3 * j, miidx[k]) += (3.0 / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dcnjTm * (mvec[i].transpose() * dnij[k]);
-					(*hessian)[i].block<3, 3>(3 * j, 3 * k) += (3.0 / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dcnjTm * (mvec[i].transpose() * dcn.block<3, 3>(0, 3 * k));
+					(*hessian)[i].block<3, 3>(miidx[j], miidx[k]).noalias() += tmat1.block<3, 3>(0, 3 * k);
+					(*hessian)[i].block<3, 3>(3 * j, miidx[k]).noalias() += tmat2.block<3, 3>(0, 3 * k);
+					// (*hessian)[i].block<3, 3>(miidx[j], 3 * k).noalias() += (3.0 / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dnijTm * (mvec[i].transpose() * dcn.block<3, 3>(0, 3 * k));
+					// (*hessian)[i].block<3, 3>(3 * j, 3 * k).noalias() += (3.0 / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * dcnjTm * (mvec[i].transpose() * dcn.block<3, 3>(0, 3 * k));
+					(*hessian)[i].block<3, 3>(3 * j, miidx[k]).noalias() += tmat3.block<3, 3>(0, 3 * k);
+					(*hessian)[i].block<3, 3>(miidx[j], miidx[k]).noalias() += tmat4.block<3, 3>(0, 3 * k);
 
 					for (int l = 0; l < 3; l++)
 					{
-						(*hessian)[i].block<3, 3>(miidx[j], miidx[k]) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * mvec[i][l] * hn[i][l].block<3, 3>(3 * j, 3 * k);
-						(*hessian)[i].block<3, 3>(3 * j, 3 * k) += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * mvec[i][l] * hcn[l].block<3, 3>(3 * j, 3 * k);
-						(*hessian)[i].block<3, 3>(miidx[j], miidx[k]) += (1.0 / mnorms[i]) * qvec[i][l] * hn[i][l].block<3, 3>(3 * j, 3 * k);
+						(*hessian)[i].block<3, 3>(miidx[j], miidx[k]).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * mvec[i][l] * hn[i][l].block<3, 3>(3 * j, 3 * k);
+						(*hessian)[i].block<3, 3>(3 * j, 3 * k).noalias() += (-1.0 / mnorms[i] / mnorms[i] / mnorms[i]) * qdoto * mvec[i][l] * hcn[l].block<3, 3>(3 * j, 3 * k);
+						(*hessian)[i].block<3, 3>(miidx[j], miidx[k]).noalias() += (1.0 / mnorms[i]) * qvec[i][l] * hn[i][l].block<3, 3>(3 * j, 3 * k);
 					}
 				}
 			}
 		}
 	}
-
 	return II;
 }
 Eigen::Matrix2d MidedgeAverageFormulation::secondFundamentalFormNew(
