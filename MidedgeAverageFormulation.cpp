@@ -242,7 +242,7 @@ Eigen::Matrix2d MidedgeAverageFormulation::secondFundamentalForm(
 }
 static Eigen::Vector<Real, 3> secondFundamentalFormEntriesNew(
     const MeshConnectivity& mesh,
-    const Eigen::MatrixXd& curPos,
+    const Eigen::Matrix<Real, 3, Eigen::Dynamic>& curPos,
     int face,
     Eigen::Matrix<Real, 3, 18>* derivative,
     std::array<Eigen::Matrix<Real, 18, 18>, 3>* hessian)
@@ -293,7 +293,7 @@ static Eigen::Vector<Real, 3> secondFundamentalFormEntriesNew(
 	Real mnorms[3];
 	for (int i = 0; i < 3; i++)
 	{
-		qs[i] = curPos.row(mesh.faceVertex(face, i)).transpose();
+		qs[i] = curPos.col(mesh.faceVertex(face, i)).transpose();
 		mvec[i] = oppNormals[i] + cNormal;
 		mnorms[i] = mvec[i].norm();
 	}
@@ -478,7 +478,7 @@ static Eigen::Vector<Real, 3> secondFundamentalFormEntriesNew(
 }
 Eigen::Matrix2d MidedgeAverageFormulation::secondFundamentalFormNew(
     const MeshConnectivity& mesh,
-    const Eigen::MatrixXd& curPos,
+    const Eigen::Matrix<Real, 3, Eigen::Dynamic>& curPos,
     const Eigen::VectorXd& extraDOFs,
     int face,
     Eigen::Matrix<Real, 4, 18>* derivative,

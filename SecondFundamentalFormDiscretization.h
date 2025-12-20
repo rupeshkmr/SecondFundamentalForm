@@ -2,6 +2,7 @@
 #define SECONDFUNDAMENTALFORMDISCRETIZATION_H
 
 #include <Eigen/Core>
+#include <Eigen/src/Core/util/Constants.h>
 #include <vector>
 #ifdef ARGUS_USE_FLOATS
 using Real = float;
@@ -32,7 +33,7 @@ public:
 	    = 0;
 	virtual Eigen::Matrix2d secondFundamentalFormNew(
 	    const MeshConnectivity& mesh,
-	    const Eigen::MatrixXd& curPos,
+	    const Eigen::Matrix<Real, 3, Eigen::Dynamic>& curPos,
 	    const Eigen::VectorXd& extraDOFs,
 	    int face,
 	    Eigen::Matrix<Real, 4, 18>* derivative,

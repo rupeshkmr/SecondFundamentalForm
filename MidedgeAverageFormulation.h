@@ -19,7 +19,8 @@ public:
 	    std::vector<Eigen::MatrixXd>* hessian) const;
 	virtual Eigen::Matrix2d secondFundamentalFormNew(
 	    const MeshConnectivity& mesh,
-	    const Eigen::MatrixXd& curPos,
+	    const Eigen::Matrix<Real, 3, Eigen::Dynamic>& curPos,
+
 	    const Eigen::VectorXd& extraDOFs,
 	    int face,
 	    Eigen::Matrix<Real, 4, 18>* derivative,
